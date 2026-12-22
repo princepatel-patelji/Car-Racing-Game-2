@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>PRINCE 3D DRIVING — Drive. Earn. Unlock. Explore.</title>
+<meta name="description" content="PRINCE 3D DRIVING — a premium 3D driving game. Drive. Earn. Unlock. Explore. Created by Prince.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="window.__threeCdnFailed=true"></script>
+<script>
+  if (typeof THREE === 'undefined') {
+    document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');
+  }
+</script>
+</head>
+<body>
+
+<canvas id="gl"></canvas>
+
+<!-- ═══════════ LOADING ═══════════ -->
+<div id="loading" class="loading">
+  <div class="logo-big">
+    <svg class="logo-car" viewBox="0 0 120 44" aria-hidden="true">
+      <defs>
+        <linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#4DB8FF"/>
+          <stop offset="1" stop-color="#0B4C8F"/>
+        </linearGradient>
+      </defs>
+      <path d="M6 28c2-6 10-9 21-9l8-8c4-4 10-5 18-5h13c8 0 15 2 21 6l10 5c8 2 13 5 13 9v2c0 2-2 3-4 3h-6a8 8 0 0 1-16 0H34a8 8 0 0 1-16 0H8c-2 0-3-1-2-3z" fill="url(#lg1)"/>
+      <path d="M40 12l8-7c3-3 8-4 14-4h12l-4 11z" fill="#0A1626" opacity=".85"/>
+      <circle cx="29" cy="30" r="7.5" fill="#0A1626" stroke="#3D5478" stroke-width="2.5"/>
+      <circle cx="93" cy="30" r="7.5" fill="#0A1626" stroke="#3D5478" stroke-width="2.5"/>
+      <circle cx="29" cy="30" r="3" fill="#2E9BFF"/>
+      <circle cx="93" cy="30" r="3" fill="#2E9BFF"/>
+    </svg>
+    <h1>PRINCE</h1>
+    <div class="sub">3D DRIVING</div>
+  </div>
+  <div class="loadbar"><div class="loadbar-fill"></div></div>
+  <p class="load-hint">DRIVE. EARN. UNLOCK. EXPLORE.</p>
+  <p class="credit">CREATED BY PRINCE</p>
+  <div id="load-error" class="load-error pcard" hidden>
+    <p>⚠️ <b>Three.js 3D engine load nahi hua.</b></p>
+    <p>Full WebGL 3D mode ke liye internet connection chahiye (library CDN se aati hai).</p>
+    <div class="row">
+      <button class="pbtn pbtn-ghost small" onclick="location.reload()">↻ Retry</button>
+      <a class="pbtn pbtn-gold small" href="prince-drive.html" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">▶ Play Offline Mode</a>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ MAIN MENU ═══════════ -->
+<section id="screen-menu" class="screen screen-menu">
+  <div class="menu-wrap">
+    <div class="menu-hero">
+      <div class="logo-big small">
+        <svg class="logo-car" viewBox="0 0 120 44" aria-hidden="true">
+          <defs>
+            <linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#4DB8FF"/>
+              <stop offset="1" stop-color="#0B4C8F"/>
+            </linearGradient>
+          </defs>
+          <path d="M6 28c2-6 10-9 21-9l8-8c4-4 10-5 18-5h13c8 0 15 2 21 6l10 5c8 2 13 5 13 9v2c0 2-2 3-4 3h-6a8 8 0 0 1-16 0H34a8 8 0 0 1-16 0H8c-2 0-3-1-2-3z" fill="url(#lg2)"/>
+          <path d="M40 12l8-7c3-3 8-4 14-4h12l-4 11z" fill="#0A1626" opacity=".85"/>
+          <circle cx="29" cy="30" r="7.5" fill="#0A1626" stroke="#3D5478" stroke-width="2.5"/>
+          <circle cx="93" cy="30" r="7.5" fill="#0A1626" stroke="#3D5478" stroke-width="2.5"/>
+          <circle cx="29" cy="30" r="3" fill="#FFC94D"/>
+          <circle cx="93" cy="30" r="3" fill="#FFC94D"/>
+        </svg>
+        <h1>PRINCE</h1>
+        <div class="sub">3D DRIVING</div>
+      </div>
+      <p class="tagline">DRIVE &nbsp;·&nbsp; EARN &nbsp;·&nbsp; UNLOCK &nbsp;·&nbsp; EXPLORE</p>
+
+      <div class="menu-coins pcard-glass">
+        <span class="coin-ico">🪙</span><b id="menu-coins">0</b>
+        <span class="car-chip" id="menu-car-name">Starter Hatchback</span>
+        <span class="player-chip" id="menu-player-chip" hidden></span>
+      </div>
+    </div>
+
+    <div class="menu-bottom">
+      <div class="menu-grid">
+        <button class="pbtn pbtn-gold big" id="btn-start">🏁&nbsp; START DRIVING</button>
+        <button class="pbtn" id="btn-garage">🏭&nbsp; GARAGE</button>
+        <button class="pbtn" id="btn-mycars">🚗&nbsp; MY CARS</button>
+        <button class="pbtn" id="btn-history">📜&nbsp; HISTORY</button>
+        <button class="pbtn" id="btn-profile">👤&nbsp; PROFILE</button>
+        <button class="pbtn" id="btn-settings">⚙️&nbsp; SETTINGS</button>
+        <button class="pbtn pbtn-ghost" id="btn-about">ℹ️&nbsp; ABOUT</button>
+      </div>
+      <div class="menu-foot">
+        <p class="credit">CREATED BY PRINCE</p>
+        <p class="hint">W/↑ Gas · S/↓ Brake · A/D Steer · SHIFT Nitro · SPACE Handbrake · C Camera · ESC Pause</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ MODE / MISSIONS ═══════════ -->
+<section id="screen-missions" class="screen">
+  <div class="panel">
+    <div class="panel-head">
+      <h2 class="panel-title">🏁 CHOOSE YOUR DRIVE</h2>
+      <div class="coins-chip">🪙 <b id="missions-coins">0</b></div>
+    </div>
+    <div id="mode-list" class="mode-list"></div>
+    <div class="row"><button class="pbtn pbtn-ghost" id="btn-missions-back">← Back</button></div>
+  </div>
+</section>
+
+<!-- ═══════════ GARAGE ═══════════ -->
+<section id="screen-garage" class="screen screen-side">
+  <div class="panel panel-side">
+    <div class="panel-head">
+      <h2 class="panel-title">🏭 GARAGE</h2>
+      <div class="coins-chip">🪙 <b id="garage-coins">0</b></div>
+    </div>
+    <div id="garage-list" class="car-list"></div>
+    <div class="garage-detail pcard">
+      <div class="gd-head">
+        <div>
+          <h3 id="garage-name">—</h3>
+          <p id="garage-blurb" class="gd-blurb">—</p>
+        </div>
+        <div id="garage-status" class="badge">—</div>
+      </div>
+      <div class="stat-row"><span>TOP SPEED</span><div class="bar"><i id="st-speed"></i></div><b id="st-speed-v">0</b></div>
+      <div class="stat-row"><span>ACCELERATION</span><div class="bar bar-gold"><i id="st-acc"></i></div><b id="st-acc-v">0</b></div>
+      <div class="stat-row"><span>HANDLING</span><div class="bar bar-mint"><i id="st-hand"></i></div><b id="st-hand-v">0</b></div>
+      <div class="garage-actions">
+        <button id="btn-garage-buy" class="pbtn pbtn-gold">BUY</button>
+        <button id="btn-garage-select" class="pbtn">SELECT</button>
+      </div>
+      <div class="cust">
+        <h4>🎨 CUSTOMIZE</h4>
+        <p id="cust-lock" class="lock-note" hidden>Yeh car khareedne par customization khulti hai.</p>
+        <div class="cust-rows">
+          <div><span class="cust-label">PAINT <em>FREE</em></span><div id="cust-paints" class="swatches"></div></div>
+          <div><span class="cust-label">FINISH <em>150c once</em></span><div id="cust-finishes" class="swatches text-sw"></div></div>
+          <div><span class="cust-label">WHEELS <em>250c once</em></span><div id="cust-wheels" class="swatches text-sw"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="row"><button class="pbtn pbtn-ghost" id="btn-garage-back">← Back</button></div>
+  </div>
+</section>
+
+<!-- ═══════════ MY CARS ═══════════ -->
+<section id="screen-mycars" class="screen screen-side">
+  <div class="panel panel-side">
+    <div class="panel-head">
+      <h2 class="panel-title">🚗 MY CARS</h2>
+      <div class="coins-chip">🪙 <b id="mycars-coins">0</b></div>
+    </div>
+    <div id="mycars-list" class="car-list tall"></div>
+    <div class="row">
+      <button class="pbtn pbtn-ghost" id="btn-mycars-back">← Back</button>
+      <button class="pbtn pbtn-gold" id="btn-mycars-garage">🏭 Open Garage</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ HISTORY ═══════════ -->
+<section id="screen-history" class="screen">
+  <div class="panel">
+    <h2 class="panel-title">📜 HISTORY &amp; STATS</h2>
+    <div id="hist-totals" class="totals-grid"></div>
+    <div id="hist-list" class="hist-list"></div>
+    <div class="row spread">
+      <button class="pbtn pbtn-ghost" id="btn-history-back">← Back</button>
+      <button class="pbtn pbtn-danger" id="btn-reset-data">Reset All Data</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ PROFILE ═══════════ -->
+<section id="screen-profile" class="screen">
+  <div class="panel">
+    <h2 class="panel-title">👤 PLAYER PROFILE</h2>
+
+    <div id="profile-guest" class="pf-guest pcard">
+      <p class="pf-guest-line">🏁 <b>Guest mode</b> — turant khelo. Koi login nahi. Saara progress isi device par auto-save hota hai.</p>
+      <div class="row">
+        <button class="pbtn pbtn-ghost" id="btn-pf-back-guest">← Back</button>
+        <button class="pbtn pbtn-gold" id="btn-pf-create-open">CREATE MY PROFILE</button>
+      </div>
+    </div>
+
+    <div id="profile-form" hidden>
+      <div class="pf-form pcard">
+        <h3 id="pf-form-title">CREATE PROFILE</h3>
+        <label for="pf-name-in">DISPLAY NAME</label>
+        <input id="pf-name-in" type="text" maxlength="18" placeholder="e.g. Prince Racer">
+        <label>AVATAR</label>
+        <div id="pf-avatar-grid" class="avatar-grid"></div>
+        <label>BANNER</label>
+        <div id="pf-banner-grid" class="banner-grid"></div>
+        <div class="two-col">
+          <div>
+            <label for="pf-favcar">FAVOURITE CAR</label>
+            <select id="pf-favcar"></select>
+          </div>
+          <div>
+            <label>FAVOURITE COLOUR</label>
+            <div id="pf-favcolor" class="swatches small"></div>
+          </div>
+        </div>
+        <div class="row">
+          <button class="pbtn pbtn-ghost" id="btn-pf-form-cancel">Cancel</button>
+          <button class="pbtn pbtn-gold" id="btn-pf-form-submit">CREATE PROFILE</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="profile-dash" hidden>
+      <div class="pf-head pcard">
+        <div id="pf-banner" class="pf-banner"></div>
+        <div class="pf-id-row">
+          <div id="pf-avatar" class="pf-avatar">🏎️</div>
+          <div class="pf-id-txt">
+            <h3 id="pf-name">—</h3>
+            <span id="pf-id" class="pf-pid">—</span>
+            <div class="xp-bar"><i id="pf-xp-fill"></i></div>
+          </div>
+          <span id="pf-level" class="badge gold">LVL 1</span>
+        </div>
+      </div>
+      <div class="totals-grid" id="pf-stats"></div>
+      <h4 class="sub-sec-title">🏆 ACHIEVEMENTS</h4>
+      <div id="pf-achs" class="ach-grid"></div>
+      <div class="row pf-mgmt">
+        <button class="pbtn" id="btn-pf-edit">✏️ EDIT</button>
+        <button class="pbtn pbtn-danger" id="btn-pf-delete">🗑️ DELETE</button>
+        <button class="pbtn pbtn-ghost" id="btn-pf-back">← Back</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ SETTINGS ═══════════ -->
+<section id="screen-settings" class="screen">
+  <div class="panel">
+    <h2 class="panel-title">⚙️ SETTINGS</h2>
+    <div class="set-card pcard">
+      <div class="set-row">
+        <div>
+          <b>Graphics Quality</b>
+          <small>Smooth FPS ke liye Low/Medium choose karo</small>
+        </div>
+        <select id="set-quality">
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+          <option value="ultra">Ultra</option>
+        </select>
+      </div>
+      <div class="set-row">
+        <div>
+          <b>Time of Day</b>
+          <small>Sheher ka mausam &amp; lighting</small>
+        </div>
+        <select id="set-time">
+          <option value="day">☀️ Day</option>
+          <option value="sunset">🌅 Sunset</option>
+          <option value="night">🌙 Night</option>
+        </select>
+      </div>
+      <div class="set-row">
+        <div>
+          <b>Camera Angle</b>
+          <small>Game me 'C' dabakar bhi change kar sakte ho</small>
+        </div>
+        <select id="set-cammode">
+          <option value="0">Chase</option>
+          <option value="1">Close</option>
+          <option value="2">Far</option>
+          <option value="3">Hood</option>
+        </select>
+      </div>
+      <div class="set-row">
+        <div>
+          <b>Sound Effects &amp; Engine</b>
+          <small>Web Audio procedural engine &amp; SFX</small>
+        </div>
+        <input id="set-sound" type="checkbox">
+      </div>
+      <div class="set-slider">
+        <div class="ss-head"><span>MASTER VOLUME</span><b id="val-volume">70%</b></div>
+        <input id="set-volume" type="range" min="0" max="1" step="0.05">
+      </div>
+      <div class="set-slider">
+        <div class="ss-head"><span>CAMERA DISTANCE</span><b id="val-cam">1.0x</b></div>
+        <input id="set-cam" type="range" min="0.7" max="1.4" step="0.05">
+      </div>
+      <div class="set-slider">
+        <div class="ss-head"><span>THROTTLE RESPONSE</span><b id="val-ctrl">1.0x</b></div>
+        <input id="set-ctrl" type="range" min="0.7" max="1.4" step="0.05">
+      </div>
+      <div class="set-slider">
+        <div class="ss-head"><span>STEERING SENSITIVITY</span><b id="val-steer">1.0x</b></div>
+        <input id="set-steer" type="range" min="0.6" max="1.6" step="0.05">
+      </div>
+    </div>
+    <div class="row">
+      <button class="pbtn pbtn-ghost" id="btn-settings-back">← Back</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ ABOUT ═══════════ -->
+<section id="screen-about" class="screen">
+  <div class="panel">
+    <div class="logo-big small center">
+      <h1>PRINCE</h1>
+      <div class="sub">3D DRIVING</div>
+    </div>
+    <div class="about-card pcard">
+      <p><b>Drive. Earn. Unlock. Explore.</b> — ek high-speed 3D city driving game jo browser me bina kisi download ke smoothly chalta hai.</p>
+      <div class="about-grid">
+        <div><b>6</b><span>3D Cars</span></div>
+        <div><b>8</b><span>Modes</span></div>
+        <div><b>9</b><span>Badges</span></div>
+        <div><b>3</b><span>Skies</span></div>
+      </div>
+      <h4>🎮 CONTROLS</h4>
+      <div class="ctrl-list">
+        <div><kbd>W</kbd> / <kbd>↑</kbd><span>Accelerate</span></div>
+        <div><kbd>S</kbd> / <kbd>↓</kbd><span>Brake / Reverse</span></div>
+        <div><kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd><span>Steer</span></div>
+        <div><kbd>SHIFT</kbd> / <kbd>N</kbd><span>Nitro Boost</span></div>
+        <div><kbd>SPACE</kbd><span>Handbrake / Drift</span></div>
+        <div><kbd>C</kbd><span>Switch Camera</span></div>
+        <div><kbd>ESC</kbd> / <kbd>P</kbd><span>Pause Menu</span></div>
+      </div>
+      <p class="note">Offline fallback: agar internet band ho, <a href="prince-drive.html" style="color:var(--cyan)">prince-drive.html</a> directly khol kar 3D-perspective road mode khel sakte ho!</p>
+      <p class="credit big-credit">CREATED BY PRINCE</p>
+    </div>
+    <div class="row">
+      <button class="pbtn pbtn-ghost" id="btn-about-back">← Back</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ IN-GAME HUD ═══════════ -->
+<div id="hud" hidden>
+  <div class="hud-top">
+    <div class="hud-left-stack">
+      <div class="hud-box pcard-glass">
+        <span class="coin-ico">🪙</span><b id="hud-coins">0</b>
+        <span class="hud-car" id="hud-car">Starter Hatchback</span>
+      </div>
+      <div class="hud-chips">
+        <span id="hud-shield" class="hud-pill ok" hidden>🛡️ CLEAN</span>
+        <span id="hud-combo" class="hud-pill gold" hidden>🔥 x1</span>
+      </div>
+    </div>
+
+    <div class="hud-mid">
+      <span id="hud-mode">FREE DRIVE</span>
+      <div id="hud-timer" hidden>90</div>
+      <div id="hud-objective">Coins pakdo, door chalo</div>
+    </div>
+
+    <div class="hud-right-stack">
+      <div class="hud-actions">
+        <button id="btn-hud-cam" class="hud-ico-btn" title="Camera (C)">🎥</button>
+        <button id="btn-hud-mute" class="hud-ico-btn" title="Mute">🔊</button>
+        <button id="btn-hud-pause" class="hud-ico-btn" title="Pause (ESC)">⏸</button>
+      </div>
+      <div class="hud-box pcard-glass speedo">
+        <b id="hud-speed">0</b>
+        <span class="kmh">KM/H</span>
+        <div class="speed-bar"><i id="hud-speed-bar"></i></div>
+        <div class="nitro-row">
+          <span class="nitro-lbl">NOS</span>
+          <div class="nitro-bar"><i id="hud-nitro-bar"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hud-bottom">
+    <div class="hud-box pcard-glass prog">
+      <div class="prog-head">
+        <b id="hud-dist">0 m</b>
+        <span id="hud-prog-label" hidden></span>
+      </div>
+      <div id="hud-prog-wrap" class="speed-bar" hidden><i id="hud-prog"></i></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ FLOATING EVENT POPUP ═══════════ -->
+<div id="popup-float" class="popup-float" hidden></div>
+
+<!-- ═══════════ SPEED / FLASH EFFECTS ═══════════ -->
+<div id="speed-lines"></div>
+<div id="nitro-flash"></div>
+<div id="crash-flash"></div>
+
+<!-- ═══════════ TOUCH CONTROLS ═══════════ -->
+<div id="touch" hidden>
+  <div class="t-left">
+    <button class="tbtn" data-a="left" aria-label="Steer Left">◀</button>
+    <button class="tbtn" data-a="right" aria-label="Steer Right">▶</button>
+  </div>
+  <div class="t-right">
+    <div class="t-aux">
+      <button class="tbtn nitro" data-a="nitro" aria-label="Nitro">NOS</button>
+      <button class="tbtn hb" data-a="hb" aria-label="Handbrake">HB</button>
+    </div>
+    <button class="tbtn brake" data-a="brake" aria-label="Brake">BRAKE</button>
+    <button class="tbtn gas" data-a="gas" aria-label="Gas">GAS</button>
+  </div>
+</div>
+
+<!-- ═══════════ PAUSE OVERLAY ═══════════ -->
+<div id="pause-menu" class="overlay" hidden>
+  <div class="panel">
+    <h2 class="panel-title" style="text-align:center">⏸ PAUSED</h2>
+    <p id="pause-mode-info" class="note" style="text-align:center;margin-top:0;margin-bottom:.6rem"></p>
+    <button class="pbtn pbtn-gold" id="btn-resume">▶ RESUME</button>
+    <button class="pbtn" id="btn-restart">↻ RESTART RUN</button>
+    <button class="pbtn pbtn-ghost" id="btn-end-run">🏁 END RUN &amp; SAVE</button>
+    <button class="pbtn pbtn-danger" id="btn-pause-menu">⌂ MAIN MENU</button>
+  </div>
+</div>
+
+<!-- ═══════════ SUMMARY OVERLAY ═══════════ -->
+<div id="summary" class="overlay" hidden>
+  <div class="panel">
+    <h2 id="sum-title" class="panel-title" style="text-align:center">🏁 RUN COMPLETE</h2>
+    <div id="sum-rows"></div>
+    <div class="sum-score">
+      <span>TOTAL SCORE</span>
+      <b id="sum-score">0</b>
+    </div>
+    <button class="pbtn pbtn-gold" id="btn-sum-again">🔁 DRIVE AGAIN</button>
+    <button class="pbtn" id="btn-sum-modes">🗺️ CHOOSE MODE</button>
+    <button class="pbtn pbtn-ghost" id="btn-sum-menu">⌂ MAIN MENU</button>
+  </div>
+</div>
+
+<!-- ═══════════ TOASTS ═══════════ -->
+<div id="ach-toast" class="toast gold" hidden>
+  <span id="ach-ico" class="ach-ico">🏆</span>
+  <div class="ach-txt">
+    <b id="ach-name">ACHIEVEMENT</b>
+    <small id="ach-desc">—</small>
+  </div>
+</div>
+
+<div id="daily-toast" class="toast daily-toast" hidden>
+  <span class="ach-ico">📅</span>
+  <div class="ach-txt">
+    <b>DAILY CHALLENGE READY!</b>
+    <small id="daily-desc">—</small>
+  </div>
+  <button id="btn-daily-claim" class="pbtn pbtn-gold small">CLAIM</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
